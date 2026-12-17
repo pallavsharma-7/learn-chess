@@ -78,12 +78,18 @@ Default local URLs:
 - Backend API: `http://localhost:4000`
 - Health endpoint: `http://localhost:4000/api/health` (proxied at `http://localhost:5173/api/health`)
 
-### Type Checking & Production Build
+### Type Checking, Tests & Production Build
 
 Run TypeScript type checking across all workspaces:
 
 ```bash
 npm run typecheck
+```
+
+Run chess rules unit tests:
+
+```bash
+node --test frontend/src/chess/engine.test.ts
 ```
 
 Build `shared`, `backend`, and `frontend`:
