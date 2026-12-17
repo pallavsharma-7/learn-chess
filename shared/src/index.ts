@@ -19,3 +19,20 @@ export interface HealthCheckResponse {
   database: DatabaseHealth;
 }
 
+export type LessonCategoryId =
+  | 'fundamentals'
+  | 'special-rules'
+  | 'openings'
+  | 'tactics'
+  | 'checkmates'
+  | 'endgames';
+
+export type LessonDifficulty = 'beginner' | 'intermediate' | 'advanced';
+
+export interface LessonProgressRecord {
+  lessonId: string;
+  completed: boolean;
+  completedAt: string | null;
+  attempts: number;
+}
+

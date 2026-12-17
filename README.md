@@ -86,11 +86,16 @@ Run TypeScript type checking across all workspaces:
 npm run typecheck
 ```
 
-Run chess rules and Stockfish UCI client tests:
+Run all unit and engine tests (chess rules, Stockfish UCI client, curriculum validation, and progress storage):
 
 ```bash
-node --test frontend/src/chess/engine.test.ts frontend/src/engine/stockfishClient.test.ts
+node --test frontend/src/chess/engine.test.ts frontend/src/engine/stockfishClient.test.ts frontend/src/learn/curriculum.test.ts frontend/src/learn/progressStorage.test.ts
 ```
+
+### Features
+
+- **Play**: Interactive 8x8 chessboard (`chess.js`) with **Play vs AI** (Stockfish 19 Lite WASM via Web Worker, 5 difficulty presets, White/Black selection) and **Pass & Play** modes.
+- **Learn**: Structured 6-section curriculum (Fundamentals, Special Rules, Opening Principles, Chess Tactics, Checkmate Patterns, Basic Endgames) with interactive board exercises, immediate move feedback, reset/retry support, and progress tracking via `localStorage` fallback when PostgreSQL is not configured.
 
 Build `shared`, `backend`, and `frontend`:
 
