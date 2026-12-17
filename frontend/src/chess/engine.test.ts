@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   applyMove,
+  applyUciMove,
   createGame,
   getGameSnapshot,
   getLegalTargetsForSquare,
@@ -150,4 +151,15 @@ test('supports undo and restart', () => {
   assert.equal(snapshot.turn, 'w');
   assert.equal(snapshot.moveHistory.length, 0);
   assert.equal(snapshot.lastMove, null);
+});
+
+test('applyUciMove validates and applies UCI moves including promotion', () => {
+  const game = createGame('8/P1k5/8/8/8/8/8/4K3 w - - 0 1');
+  assert.equal(applyUciMove(game, 'invalid'), false);
+  assert.equal(applyUciMove(game, 'a7a8x'), false);
+  assert.equal(applyUciMove(game, 'a7a8q'), true);
+
+  const snapshot = getGameSnapshot(game);
+  const a8Cell = snapshot.board.flat().find((cell) => cell.square === 'a8');
+  assert.deepEqual(a8Cell?.piece, { type: 'q', color: 'w' });
 });

@@ -148,6 +148,26 @@ export function applyMove(
   }
 }
 
+export function applyUciMove(game: Chess, uciMove: string): boolean {
+  const trimmed = uciMove.trim();
+  if (trimmed.length < 4 || trimmed.length > 5) {
+    return false;
+  }
+  const from = trimmed.slice(0, 2) as Square;
+  const to = trimmed.slice(2, 4) as Square;
+  const rawPromo = trimmed.length === 5 ? trimmed[4] : undefined;
+  const promotion =
+    rawPromo === 'q' || rawPromo === 'r' || rawPromo === 'b' || rawPromo === 'n'
+      ? rawPromo
+      : undefined;
+
+  if (trimmed.length === 5 && !promotion) {
+    return false;
+  }
+
+  return applyMove(game, from, to, promotion);
+}
+
 export function undoLastMove(game: Chess): boolean {
   const undone = game.undo();
   return undone !== null;

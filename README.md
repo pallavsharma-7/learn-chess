@@ -86,10 +86,10 @@ Run TypeScript type checking across all workspaces:
 npm run typecheck
 ```
 
-Run chess rules unit tests:
+Run chess rules and Stockfish UCI client tests:
 
 ```bash
-node --test frontend/src/chess/engine.test.ts
+node --test frontend/src/chess/engine.test.ts frontend/src/engine/stockfishClient.test.ts
 ```
 
 Build `shared`, `backend`, and `frontend`:

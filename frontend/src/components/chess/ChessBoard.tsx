@@ -1,13 +1,15 @@
-import type { BoardCell, LastMove, Square } from '../../chess/types.ts';
+import type { BoardCell, Color, LastMove, Square } from '../../chess/types.ts';
 import { ChessPiece } from './ChessPiece.tsx';
 
 interface ChessBoardProps {
   board: BoardCell[][];
+  orientation?: Color;
   selectedSquare: Square | null;
   legalTargets: Set<Square>;
   lastMove: LastMove | null;
   checkSquare: Square | null;
   isGameOver: boolean;
+  disabled?: boolean;
   onSquareClick: (square: Square) => void;
 }
 
@@ -22,13 +24,22 @@ const PIECE_LABELS = {
 
 export function ChessBoard({
   board,
+  orientation = 'w',
   selectedSquare,
   legalTargets,
   lastMove,
   checkSquare,
   isGameOver,
+  disabled = false,
   onSquareClick,
 }: ChessBoardProps) {
+  const displayRows =
+    orientation === 'w'
+      ? board
+      : [...board].reverse().map((row) => [...row].reverse());
+
+  const interactionDisabled = isGameOver || disabled;
+
   return (
     <div className="w-full max-w-[560px]">
       <div
@@ -36,10 +47,10 @@ export function ChessBoard({
         role="grid"
         aria-label="Chessboard"
       >
-        {board.map((row, rowIdx) =>
+        {displayRows.map((row, rowIdx) =>
           row.map((cell, colIdx) => {
             const isSelected = selectedSquare === cell.square;
-            const isLegalTarget = legalTargets.has(cell.square);
+            const isLegalTarget = !interactionDisabled && legalTargets.has(cell.square);
             const isLastMove =
               lastMove !== null &&
               (lastMove.from === cell.square || lastMove.to === cell.square);
@@ -69,10 +80,10 @@ export function ChessBoard({
                 key={cell.square}
                 type="button"
                 onClick={() => onSquareClick(cell.square)}
-                disabled={isGameOver}
+                disabled={interactionDisabled}
                 aria-label={`${cell.square}, ${pieceDescription}`}
                 className={`relative flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#18181B] ${bgClass} ${
-                  isGameOver ? 'cursor-default' : 'cursor-pointer'
+                  interactionDisabled ? 'cursor-default' : 'cursor-pointer'
                 }`}
               >
                 {rankLabel && (
@@ -120,4 +131,3 @@ export function ChessBoard({
     </div>
   );
 }
-
