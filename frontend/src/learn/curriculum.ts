@@ -50,12 +50,32 @@ export const LESSONS: readonly Lesson[] = [
     estimatedMinutes: 2,
     completionType: 'concept',
     explanation:
-      'A chessboard is an 8×8 grid of 64 alternating light and dark squares. Vertical columns are called files (a through h) and horizontal rows are called ranks (1 through 8). Each player begins with 16 pieces: White sets up on ranks 1 and 2, and Black on ranks 7 and 8, with each queen starting on her own color (d1 and d8).',
+      'A chessboard is an 8×8 grid of 64 alternating light and dark squares. Vertical columns are called files (a–h) and horizontal rows are called ranks (1–8).',
     objectives: [
       'Identify ranks (1–8) and files (a–h) on the board.',
       'Confirm the starting placement of all 32 pieces.',
     ],
+    teachingSteps: [
+      {
+        id: 'fund-intro-grid',
+        stage: 'learn',
+        title: 'Ranks, Files & Starting Setup',
+        fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+        playerColor: 'w',
+        explanation:
+          'White pieces start on ranks 1 and 2; Black pieces start on ranks 7 and 8. Notice that each queen begins on a square matching her own color (d1 for White, d8 for Black).',
+        annotations: {
+          arrows: [],
+          highlights: [
+            { square: 'd1', color: 'green' },
+            { square: 'd8', color: 'amber' },
+          ],
+        },
+      },
+    ],
     diagramFen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+    reviewSummary:
+      'You now know how the 8×8 board is organized into files (a–h), ranks (1–8), and starting piece positions.',
   },
   {
     id: 'fund-coordinates-notation',
@@ -233,17 +253,197 @@ export const LESSONS: readonly Lesson[] = [
     id: 'open-principles-overview',
     categoryId: 'openings',
     title: 'Understanding Opening Principles',
-    description: 'Learn why center control, development, and king safety beat memorization.',
+    description: 'Master center control, piece development, and king safety through guided demonstrations.',
     difficulty: 'beginner',
-    estimatedMinutes: 3,
-    completionType: 'concept',
+    estimatedMinutes: 6,
+    completionType: 'exercise',
     explanation:
-      'Strong openings rely on three principles rather than rote memorization: (1) contest the center squares (e4, d4, e5, d5), (2) develop knights and bishops to active squares before moving the queen early, and (3) castle promptly so your king is sheltered behind pawns.',
+      'Strong openings rely on three connected principles: controlling the center, developing minor pieces toward active squares, and castling early for king safety.',
     objectives: [
-      'Identify the four central squares (e4, d4, e5, d5).',
-      'Prioritize piece development and king safety over early queen raids.',
+      'Identify and contest the four central squares (e4, d4, e5, d5).',
+      'Develop knights and bishops before launching premature queen attacks.',
+      'Castle promptly once the kingside pieces are developed.',
     ],
-    diagramFen: 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 5 4',
+    teachingSteps: [
+      {
+        id: 'open-learn-center',
+        stage: 'learn',
+        title: 'A. Controlling the Centre',
+        fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+        playerColor: 'w',
+        explanation:
+          'The four central squares—e4, d4, e5, and d5—are the most important territory on the board. Pieces placed in or aiming at the center control more squares and can switch quickly to either flank.',
+        annotations: {
+          arrows: [],
+          highlights: [
+            { square: 'e4', color: 'green' },
+            { square: 'd4', color: 'green' },
+            { square: 'e5', color: 'amber' },
+            { square: 'd5', color: 'amber' },
+          ],
+        },
+      },
+      {
+        id: 'open-demo-e4',
+        stage: 'demonstrate',
+        title: 'A. Claiming the Center with a Pawn',
+        fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+        playerColor: 'w',
+        explanation:
+          'Advancing a central pawn immediately stakes a claim in the center and opens diagonals for your bishop and queen.',
+        suggestedMove: {
+          uci: 'e2e4',
+          san: '1. e4',
+          explanation:
+            '1. e4 places a pawn on a central square and attacks d5 and f5 while opening lines for the f1 bishop and d1 queen.',
+          accomplishes: 'Occupies e4, controls d5/f5, and frees two pieces.',
+          opponentResponse: 'Black typically answers 1...e5 or 1...c5 to contest the center.',
+        },
+        annotations: {
+          arrows: [
+            { from: 'e2', to: 'e4', color: 'green' },
+            { from: 'e4', to: 'd5', color: 'blue' },
+            { from: 'e4', to: 'f5', color: 'blue' },
+          ],
+          highlights: [
+            { square: 'd5', color: 'blue' },
+            { square: 'f5', color: 'blue' },
+          ],
+        },
+      },
+      {
+        id: 'open-demo-develop',
+        stage: 'demonstrate',
+        title: 'B. Developing Knights and Bishops',
+        fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',
+        playerColor: 'w',
+        explanation:
+          'After 1. e4 e5, bring your knights and bishops toward the center. Developing a new piece each turn is far stronger than moving the same piece repeatedly.',
+        suggestedMove: {
+          uci: 'g1f3',
+          san: '2. Nf3',
+          explanation:
+            '2. Nf3 develops the kingside knight to its most natural square, attacking Black’s e5 pawn and clearing g1–f1 for castling.',
+          accomplishes: 'Develops a minor piece, pressures e5, and prepares O-O.',
+          opponentResponse: 'Black usually defends e5 with 2...Nc6.',
+        },
+        annotations: {
+          arrows: [
+            { from: 'g1', to: 'f3', color: 'green' },
+            { from: 'f3', to: 'e5', color: 'amber' },
+            { from: 'f1', to: 'c4', color: 'blue' },
+          ],
+          highlights: [
+            { square: 'f3', color: 'green' },
+            { square: 'c4', color: 'blue' },
+          ],
+        },
+      },
+      {
+        id: 'open-understand-queen',
+        stage: 'understand',
+        title: 'B. Good Development vs Premature Queen Attack',
+        fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',
+        playerColor: 'w',
+        explanation:
+          'Compare a principled knight development (2. Nf3) against an early queen sortie (2. Qh5). Bringing the queen out too soon lets your opponent develop pieces while attacking it.',
+        comparisons: [
+          {
+            id: 'comp-nf3',
+            uci: 'g1f3',
+            san: '2. Nf3',
+            label: 'Good: Develop Knight',
+            quality: 'good',
+            explanation:
+              'Develops a minor piece toward the center, attacks e5, and cannot be easily chased away.',
+            opponentReplyUci: 'b8c6',
+            opponentReplySan: '2...Nc6',
+            opponentReplyExplanation:
+              'Black defends e5 naturally; White continues smoothly with Bc4 or Bb5.',
+            annotations: {
+              arrows: [{ from: 'g1', to: 'f3', color: 'green' }],
+              highlights: [{ square: 'f3', color: 'green' }],
+            },
+          },
+          {
+            id: 'comp-qh5',
+            uci: 'd1h5',
+            san: '2. Qh5',
+            label: 'Mistake: Early Queen',
+            quality: 'mistake',
+            explanation:
+              'Hopes for a cheap attack on e5 and f7, but exposes the queen to attack.',
+            opponentReplyUci: 'b8c6',
+            opponentReplySan: '2...Nc6',
+            opponentReplyExplanation:
+              'Black defends e5 while developing a knight, and next plans ...g6 or ...Nf6 to chase the queen with free tempo.',
+            annotations: {
+              arrows: [{ from: 'd1', to: 'h5', color: 'red' }],
+              highlights: [{ square: 'h5', color: 'red' }],
+            },
+          },
+        ],
+        annotations: {
+          arrows: [
+            { from: 'g1', to: 'f3', color: 'green' },
+            { from: 'd1', to: 'h5', color: 'red' },
+          ],
+          highlights: [],
+        },
+      },
+      {
+        id: 'open-demo-castle',
+        stage: 'demonstrate',
+        title: 'C. King Safety Through Castling',
+        fen: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4',
+        playerColor: 'w',
+        explanation:
+          'Because White developed both the f3 knight and c4 bishop, the squares between the king and h1 rook are clear. Development directly unlocks castling.',
+        suggestedMove: {
+          uci: 'e1g1',
+          san: '4. O-O',
+          explanation:
+            'Castling moves the king to g1 behind three unmoved pawns and activates the rook toward the center on f1.',
+          accomplishes: 'Protects the king and connects the back-rank pieces.',
+          opponentResponse: 'White is now ready to contest the center with c3 and d4.',
+        },
+        annotations: {
+          arrows: [{ from: 'e1', to: 'g1', color: 'green' }],
+          highlights: [
+            { square: 'g1', color: 'green' },
+            { square: 'f1', color: 'blue' },
+          ],
+        },
+      },
+    ],
+    exercise: {
+      fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3',
+      playerColor: 'w',
+      objective:
+        'D. Practise: After 1. e4 e5 2. Nf3 Nc6, develop your kingside bishop to an active square that prepares castling.',
+      steps: [
+        {
+          acceptedUci: ['f1c4', 'f1b5'],
+          hint: 'Develop the f1 bishop to c4 (targeting f7) or b5 (pinning the c6 knight) so you can castle next.',
+          hintAnnotations: {
+            arrows: [
+              { from: 'f1', to: 'c4', color: 'green' },
+              { from: 'f1', to: 'b5', color: 'blue' },
+            ],
+            highlights: [
+              { square: 'c4', color: 'green' },
+              { square: 'b5', color: 'blue' },
+            ],
+          },
+          alternativesNote:
+            'Moves like 3. Nxe5 lose time after 3...Nxe5, and slow pawn pushes like 3. a3 or 3. h3 delay development and castling.',
+        },
+      ],
+      successFeedback:
+        'Excellent! Developing the f1 bishop to c4 or b5 puts pressure on Black, develops a new piece, and clears the back rank so White can castle.',
+    },
+    reviewSummary:
+      'You have completed the three pillars of opening play: (1) contest the center with pawns and pieces, (2) develop knights and bishops before the queen, and (3) castle early to shelter your king.',
   },
   {
     id: 'open-center-development',
