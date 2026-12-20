@@ -27,14 +27,22 @@ export interface LessonExercise {
   successFeedback: string;
 }
 
+export type LessonCompletionType = 'exercise' | 'concept';
+
 export interface Lesson {
   id: string;
   categoryId: LessonCategoryId;
   title: string;
+  description: string;
   difficulty: LessonDifficulty;
+  estimatedMinutes: number;
+  completionType: LessonCompletionType;
   explanation: string;
   objectives: readonly string[];
-  exercise: LessonExercise;
+  /** Optional illustrative board position (FEN) for concept lessons without an exercise. */
+  diagramFen?: string;
+  /** Optional interactive exercise. Required when completionType is 'exercise'. */
+  exercise?: LessonExercise;
 }
 
 export type LearningProgressMap = Record<string, LessonProgressRecord>;
@@ -45,4 +53,3 @@ export interface CategoryProgressSummary {
   completedCount: number;
   totalCount: number;
 }
-

@@ -17,7 +17,7 @@ function splitUci(uci: string): {
   };
 }
 
-test('curriculum covers all 6 categories with unique lesson IDs', () => {
+test('curriculum covers all 6 categories with valid metadata and unique IDs', () => {
   assert.equal(LESSON_CATEGORIES.length, 6);
   const categoryIds = new Set(LESSON_CATEGORIES.map((c) => c.id));
   const lessonIds = new Set<string>();
@@ -26,8 +26,20 @@ test('curriculum covers all 6 categories with unique lesson IDs', () => {
     assert.equal(lessonIds.has(lesson.id), false, `Duplicate lesson ID: ${lesson.id}`);
     lessonIds.add(lesson.id);
     assert.equal(categoryIds.has(lesson.categoryId), true, `Invalid category on ${lesson.id}`);
+    assert.ok(lesson.description.trim().length > 0, `Missing description on ${lesson.id}`);
+    assert.ok(lesson.estimatedMinutes > 0, `Invalid estimatedMinutes on ${lesson.id}`);
     assert.ok(lesson.objectives.length > 0, `Missing objectives on ${lesson.id}`);
-    assert.ok(lesson.exercise.steps.length > 0, `Missing exercise steps on ${lesson.id}`);
+
+    if (lesson.completionType === 'exercise') {
+      assert.ok(lesson.exercise, `Exercise lesson ${lesson.id} must define exercise`);
+      assert.ok(lesson.exercise.steps.length > 0, `Missing exercise steps on ${lesson.id}`);
+    } else {
+      assert.equal(lesson.completionType, 'concept');
+      if (lesson.diagramFen) {
+        const diagramGame = createGame(lesson.diagramFen);
+        assert.ok(diagramGame.fen().length > 0);
+      }
+    }
   }
 
   for (const category of LESSON_CATEGORIES) {
@@ -36,8 +48,9 @@ test('curriculum covers all 6 categories with unique lesson IDs', () => {
   }
 });
 
-test('every lesson has a valid FEN and every accepted solution move passes chess.js validation', () => {
+test('every exercise has a valid FEN and every accepted solution move passes chess.js validation', () => {
   for (const lesson of LESSONS) {
+    if (!lesson.exercise) continue;
     const { exercise } = lesson;
 
     for (let stepIdx = 0; stepIdx < exercise.steps.length; stepIdx++) {
@@ -46,7 +59,6 @@ test('every lesson has a valid FEN and every accepted solution move passes chess
 
       for (const uci of step.acceptedUci) {
         const game = createGame(exercise.fen);
-        // Replay first accepted move of prior steps if multi-step
         for (let prev = 0; prev < stepIdx; prev++) {
           const prevStep = exercise.steps[prev]!;
           assert.equal(applyUciMove(game, prevStep.acceptedUci[0]!), true);
@@ -71,6 +83,7 @@ test('every lesson has a valid FEN and every accepted solution move passes chess
 
 test('incorrect legal moves revert the board and return step hint', () => {
   const lesson = LESSONS.find((l) => l.id === 'fund-coordinates-notation')!;
+  assert.ok(lesson.exercise);
   const game = createGame(lesson.exercise.fen);
   const initialFen = game.fen();
 
@@ -82,6 +95,7 @@ test('incorrect legal moves revert the board and return step hint', () => {
 
 test('illegal moves are rejected without modifying board', () => {
   const lesson = LESSONS.find((l) => l.id === 'fund-coordinates-notation')!;
+  assert.ok(lesson.exercise);
   const game = createGame(lesson.exercise.fen);
   const initialFen = game.fen();
 
@@ -90,3 +104,17 @@ test('illegal moves are rejected without modifying board', () => {
   assert.equal(game.fen(), initialFen);
 });
 
+test('completed exercise can be reset and attempted again', () => {
+  const lesson = LESSONS.find((l) => l.id === 'spec-promotion')!;
+  assert.ok(lesson.exercise);
+
+  const game = createGame(lesson.exercise.fen);
+  const firstRun = evaluateExerciseMove(game, lesson.exercise, 0, 'a7', 'a8', 'q');
+  assert.equal(firstRun.status, 'lesson_complete');
+  assert.notEqual(game.fen(), lesson.exercise.fen);
+
+  const resetGame = createGame(lesson.exercise.fen);
+  assert.equal(resetGame.fen(), lesson.exercise.fen);
+  const retryRun = evaluateExerciseMove(resetGame, lesson.exercise, 0, 'a7', 'a8', 'q');
+  assert.equal(retryRun.status, 'lesson_complete');
+});

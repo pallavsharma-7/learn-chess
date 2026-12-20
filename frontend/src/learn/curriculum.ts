@@ -5,7 +5,7 @@ export const LESSON_CATEGORIES: readonly LessonCategoryMeta[] = [
     id: 'fundamentals',
     code: 'A',
     title: 'Chess Fundamentals',
-    description: 'Board coordinates, piece movement, and capturing safely.',
+    description: 'Board layout, coordinates, piece movement, and capturing safely.',
   },
   {
     id: 'special-rules',
@@ -17,7 +17,7 @@ export const LESSON_CATEGORIES: readonly LessonCategoryMeta[] = [
     id: 'openings',
     code: 'C',
     title: 'Opening Principles',
-    description: 'Center control, piece development, and early king safety.',
+    description: 'Center control, piece development, king safety, and common mistakes.',
   },
   {
     id: 'tactics',
@@ -42,12 +42,31 @@ export const LESSON_CATEGORIES: readonly LessonCategoryMeta[] = [
 export const LESSONS: readonly Lesson[] = [
   // A. Chess Fundamentals
   {
+    id: 'fund-chessboard-intro',
+    categoryId: 'fundamentals',
+    title: 'Introduction to the Chessboard',
+    description: 'Understand the 8×8 grid, ranks, files, and starting setup.',
+    difficulty: 'beginner',
+    estimatedMinutes: 2,
+    completionType: 'concept',
+    explanation:
+      'A chessboard is an 8×8 grid of 64 alternating light and dark squares. Vertical columns are called files (a through h) and horizontal rows are called ranks (1 through 8). Each player begins with 16 pieces: White sets up on ranks 1 and 2, and Black on ranks 7 and 8, with each queen starting on her own color (d1 and d8).',
+    objectives: [
+      'Identify ranks (1–8) and files (a–h) on the board.',
+      'Confirm the starting placement of all 32 pieces.',
+    ],
+    diagramFen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+  },
+  {
     id: 'fund-coordinates-notation',
     categoryId: 'fundamentals',
     title: 'Board Coordinates & Notation',
+    description: 'Read square coordinates and play central pawn moves in notation.',
     difficulty: 'beginner',
+    estimatedMinutes: 3,
+    completionType: 'exercise',
     explanation:
-      'Every square on the chessboard has a unique coordinate made of a file letter (a–h) and a rank number (1–8). Standard algebraic notation records moves by naming the piece and destination square—pawn moves simply name the destination square, such as e4 or d4.',
+      'Every square has a unique coordinate combining its file letter and rank number, such as e4 or d5. In standard algebraic notation, pawn moves simply name the destination square (e4), while piece moves use a capital letter (N for Knight, B for Bishop, R for Rook, Q for Queen, K for King).',
     objectives: [
       'Read file letters (a–h) and rank numbers (1–8).',
       'Move a pawn to a central square using algebraic notation.',
@@ -70,9 +89,12 @@ export const LESSONS: readonly Lesson[] = [
     id: 'fund-pieces-captures',
     categoryId: 'fundamentals',
     title: 'Piece Movement & Captures',
+    description: 'Practice how knights jump in an L-shape and capture enemy pieces.',
     difficulty: 'beginner',
+    estimatedMinutes: 4,
+    completionType: 'exercise',
     explanation:
-      'Each of the six chess pieces moves in its own pattern: rooks along ranks and files, bishops diagonally, queens in any straight line, knights in an L-shape (jumping over pieces), kings one square in any direction, and pawns forward one square (capturing diagonally).',
+      'Each of the six chess pieces moves in its own pattern: rooks along ranks and files, bishops diagonally, queens in any straight line, kings one square in any direction, pawns forward one square (capturing diagonally), and knights in an L-shape—the only piece that can jump over others.',
     objectives: [
       'Recognize how a knight jumps in an L-shape.',
       'Capture an undefended enemy piece safely.',
@@ -97,9 +119,12 @@ export const LESSONS: readonly Lesson[] = [
     id: 'spec-castling',
     categoryId: 'special-rules',
     title: 'Castling for King Safety',
+    description: 'Learn when castling is legal and execute kingside castling.',
     difficulty: 'beginner',
+    estimatedMinutes: 4,
+    completionType: 'exercise',
     explanation:
-      'Castling is the only move where two pieces move at once: the king moves two squares toward a rook, and the rook jumps over to the square beside the king. Neither piece may have moved earlier, the squares between them must be empty, and the king cannot castle out of, through, or into check.',
+      'Castling moves the king two squares toward a rook and places the rook on the square the king crossed. Neither piece may have moved earlier, the squares between them must be empty, and the king cannot castle out of, through, or into check.',
     objectives: [
       'Understand the conditions required to castle.',
       'Execute kingside castling (O-O).',
@@ -122,9 +147,12 @@ export const LESSONS: readonly Lesson[] = [
     id: 'spec-en-passant',
     categoryId: 'special-rules',
     title: 'En Passant Capture',
+    description: 'Spot and execute the special pawn capture in passing.',
     difficulty: 'intermediate',
+    estimatedMinutes: 4,
+    completionType: 'exercise',
     explanation:
-      'When a pawn advances two squares from its starting rank and lands directly beside an enemy pawn, the enemy pawn may capture it "in passing" (en passant) as if it had moved only one square. This capture is only legal on the very next turn.',
+      'When a pawn advances two squares from its starting rank and lands directly beside an enemy pawn, the enemy pawn may capture it "in passing" (en passant) as if it had moved only one square. This capture is only legal on the immediate next turn.',
     objectives: [
       'Spot when an opponent pawn has just advanced two squares.',
       'Capture en passant on the immediate next move.',
@@ -147,7 +175,10 @@ export const LESSONS: readonly Lesson[] = [
     id: 'spec-promotion',
     categoryId: 'special-rules',
     title: 'Pawn Promotion',
+    description: 'Advance a pawn to the 8th rank and promote it to a Queen.',
     difficulty: 'beginner',
+    estimatedMinutes: 3,
+    completionType: 'exercise',
     explanation:
       'When a pawn reaches the farthest rank (8th rank for White, 1st rank for Black), it immediately transforms into a queen, rook, bishop, or knight of the same color. Most promotions choose a queen because it is the most powerful piece.',
     objectives: [
@@ -172,9 +203,12 @@ export const LESSONS: readonly Lesson[] = [
     id: 'spec-stalemate-draws',
     categoryId: 'special-rules',
     title: 'Checkmate vs Stalemate',
+    description: 'Deliver checkmate without accidentally trapping the king in stalemate.',
     difficulty: 'beginner',
+    estimatedMinutes: 4,
+    completionType: 'exercise',
     explanation:
-      'Checkmate occurs when a king is in check and has no legal way to escape. Stalemate occurs when the side to move is NOT in check but has no legal moves—which results in an immediate draw. Always check that your opponent still has a legal square before closing in.',
+      'Checkmate occurs when a king is in check and has no legal way to escape. Stalemate occurs when the side to move is NOT in check but has no legal moves—resulting in an immediate draw. Always leave your opponent a legal move unless you are delivering check.',
     objectives: [
       'Distinguish checkmate from stalemate.',
       'Deliver checkmate instead of accidentally stalemating.',
@@ -196,12 +230,31 @@ export const LESSONS: readonly Lesson[] = [
 
   // C. Opening Principles
   {
+    id: 'open-principles-overview',
+    categoryId: 'openings',
+    title: 'Understanding Opening Principles',
+    description: 'Learn why center control, development, and king safety beat memorization.',
+    difficulty: 'beginner',
+    estimatedMinutes: 3,
+    completionType: 'concept',
+    explanation:
+      'Strong openings rely on three principles rather than rote memorization: (1) contest the center squares (e4, d4, e5, d5), (2) develop knights and bishops to active squares before moving the queen early, and (3) castle promptly so your king is sheltered behind pawns.',
+    objectives: [
+      'Identify the four central squares (e4, d4, e5, d5).',
+      'Prioritize piece development and king safety over early queen raids.',
+    ],
+    diagramFen: 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 5 4',
+  },
+  {
     id: 'open-center-development',
     categoryId: 'openings',
     title: 'Control the Center & Develop',
+    description: 'Develop a knight toward the center while pressuring Black’s e5 pawn.',
     difficulty: 'beginner',
+    estimatedMinutes: 3,
+    completionType: 'exercise',
     explanation:
-      'Rather than memorizing long opening lines, focus on three core principles: contest the center squares (e4, d4, e5, d5), develop knights and bishops toward active central squares, and avoid moving the same piece repeatedly without reason.',
+      'Knights belong near the center where they control up to eight squares instead of two on the rim. Developing your kingside knight to f3 attacks Black’s central pawn and clears the path for kingside castling.',
     objectives: [
       'Develop a minor piece toward the center.',
       'Attack central squares while preparing to castle.',
@@ -223,8 +276,11 @@ export const LESSONS: readonly Lesson[] = [
   {
     id: 'open-king-safety',
     categoryId: 'openings',
-    title: 'Prioritize King Safety',
+    title: 'King Safety in the Opening',
+    description: 'Secure your king early before opening lines in the center.',
     difficulty: 'beginner',
+    estimatedMinutes: 3,
+    completionType: 'exercise',
     explanation:
       'Leaving your king in the center while files open up invites tactical attacks. Once your kingside knight and bishop are developed, castling early connects your rooks and shelters the king.',
     objectives: [
@@ -251,11 +307,14 @@ export const LESSONS: readonly Lesson[] = [
     id: 'tac-knight-fork',
     categoryId: 'tactics',
     title: 'The Knight Fork',
+    description: 'Attack the Black king and rook simultaneously with one knight jump.',
     difficulty: 'intermediate',
+    estimatedMinutes: 4,
+    completionType: 'exercise',
     explanation:
-      'A fork is a single move that attacks two or more enemy pieces at once. Knights are especially dangerous forking pieces because their L-shaped jump cannot be blocked, and they can attack queens and rooks without being attacked back by them.',
+      'A fork is a single move that attacks two or more enemy pieces at once. Knights are especially dangerous forking pieces because their L-shaped jump cannot be blocked, and they can attack rooks and queens without being attacked back.',
     objectives: [
-      'Spot two undefended or high-value targets on knight-jump squares.',
+      'Spot two high-value targets on knight-jump squares.',
       'Fork the Black king and rook simultaneously.',
     ],
     exercise: {
@@ -276,9 +335,12 @@ export const LESSONS: readonly Lesson[] = [
     id: 'tac-pin',
     categoryId: 'tactics',
     title: 'The Absolute Pin',
+    description: 'Pin an enemy knight to the king along an open diagonal.',
     difficulty: 'intermediate',
+    estimatedMinutes: 4,
+    completionType: 'exercise',
     explanation:
-      'A pin occurs when an attacking line piece (bishop, rook, or queen) attacks an enemy piece that cannot move without exposing a more valuable piece behind it. When the piece behind is the king, it is an absolute pin—the pinned piece is legally unable to move.',
+      'A pin occurs when a bishop, rook, or queen attacks an enemy piece that cannot move without exposing a more valuable piece behind it. When the piece behind is the king, it is an absolute pin—the pinned piece is legally unable to move.',
     objectives: [
       'Align a long-range piece against an enemy piece and king on the same line.',
       'Create an absolute pin against the Black knight.',
@@ -301,7 +363,10 @@ export const LESSONS: readonly Lesson[] = [
     id: 'tac-skewer',
     categoryId: 'tactics',
     title: 'The Skewer',
+    description: 'Force the enemy king to step aside and win the queen behind it.',
     difficulty: 'intermediate',
+    estimatedMinutes: 4,
+    completionType: 'exercise',
     explanation:
       'A skewer is the reverse of a pin: a high-value piece (like the king or queen) is attacked first and forced to move out of the way, exposing a valuable piece behind it along the same rank, file, or diagonal.',
     objectives: [
@@ -328,7 +393,10 @@ export const LESSONS: readonly Lesson[] = [
     id: 'mate-back-rank',
     categoryId: 'checkmates',
     title: 'Back-Rank Mate',
+    description: 'Exploit a king trapped behind its own unmoved pawns.',
     difficulty: 'beginner',
+    estimatedMinutes: 3,
+    completionType: 'exercise',
     explanation:
       'When a castled king is trapped behind its own unmoved pawns on the back rank, a rook or queen reaching that rank can deliver an immediate checkmate because the pawns block the king from escaping forward.',
     objectives: [
@@ -353,7 +421,10 @@ export const LESSONS: readonly Lesson[] = [
     id: 'mate-ladder',
     categoryId: 'checkmates',
     title: 'Ladder Mate',
+    description: 'Use two rooks together to seal the 7th rank and mate on the 8th.',
     difficulty: 'beginner',
+    estimatedMinutes: 3,
+    completionType: 'exercise',
     explanation:
       'With two rooks (or a rook and queen), you can push the enemy king step by step to the edge of the board by alternating checks on adjacent ranks or files. One rook cuts off the king’s retreat while the other delivers checkmate.',
     objectives: [
@@ -378,7 +449,10 @@ export const LESSONS: readonly Lesson[] = [
     id: 'mate-scholars',
     categoryId: 'checkmates',
     title: "Scholar's Mate Pattern",
+    description: 'Target the weak f7 square with queen and bishop coordination.',
     difficulty: 'beginner',
+    estimatedMinutes: 3,
+    completionType: 'exercise',
     explanation:
       'The f7 (and f2) pawn is only defended by the king at the start of the game, making it a frequent target. When a queen and bishop both aim at f7, capturing it delivers checkmate if undefended.',
     objectives: [
@@ -405,11 +479,14 @@ export const LESSONS: readonly Lesson[] = [
     id: 'end-opposition-promotion',
     categoryId: 'endgames',
     title: 'King Opposition & Promotion',
+    description: 'Outflank the defending king to escort a pawn to promotion.',
     difficulty: 'intermediate',
+    estimatedMinutes: 5,
+    completionType: 'exercise',
     explanation:
-      'In king-and-pawn endgames, your king must often lead the way for the pawn. Taking direct opposition—placing your king two squares directly facing the enemy king—forces the defending king to give way so your pawn can promote.',
+      'In king-and-pawn endgames, your king must often lead the way for the pawn. Stepping your king ahead and to the side of the pawn controls the key promotion squares so the defending king cannot block the pawn.',
     objectives: [
-      'Place your king ahead of the pawn in direct opposition.',
+      'Place your king ahead of the pawn to control promotion squares.',
       'Clear the path for pawn promotion.',
     ],
     exercise: {
@@ -430,7 +507,10 @@ export const LESSONS: readonly Lesson[] = [
     id: 'end-king-rook-mate',
     categoryId: 'endgames',
     title: 'King & Rook Checkmate',
+    description: 'Coordinate king opposition and a rook check on the edge of the board.',
     difficulty: 'intermediate',
+    estimatedMinutes: 4,
+    completionType: 'exercise',
     explanation:
       'A king and rook can always force checkmate against a lone king once the defending king is confined to the edge of the board. Place your king directly opposite the defending king to take away its three escape squares, then deliver mate along the edge with the rook.',
     objectives: [

@@ -93,6 +93,7 @@ export function LearningDashboard({
               {lessons.map((lesson) => {
                 const record = progress[lesson.id];
                 const isCompleted = Boolean(record?.completed);
+                const isInProgress = !isCompleted && Boolean(record && record.attempts > 0);
 
                 return (
                   <button
@@ -106,20 +107,31 @@ export function LearningDashboard({
                         {lesson.title}
                       </p>
                       <p className="mt-0.5 truncate text-xs text-[#71717A]">
-                        {lesson.exercise.objective}
+                        {lesson.description}
                       </p>
                     </div>
 
                     <div className="flex shrink-0 items-center gap-3">
+                      <span className="hidden font-mono text-[11px] text-[#71717A] sm:inline">
+                        {lesson.estimatedMinutes} min
+                      </span>
                       <span className="border border-[#E4E2DC] bg-[#FAF9F6] px-2 py-0.5 text-[11px] font-medium text-[#52525B]">
                         {DIFFICULTY_LABELS[lesson.difficulty]}
                       </span>
                       <span
                         className={`min-w-[5.5rem] text-right font-mono text-xs font-medium ${
-                          isCompleted ? 'text-[#3F6212]' : 'text-[#71717A]'
+                          isCompleted
+                            ? 'text-[#3F6212]'
+                            : isInProgress
+                              ? 'text-[#A16207]'
+                              : 'text-[#71717A]'
                         }`}
                       >
-                        {isCompleted ? 'Completed' : 'Start'}
+                        {isCompleted
+                          ? 'Completed'
+                          : isInProgress
+                            ? 'In progress'
+                            : 'Not started'}
                       </span>
                     </div>
                   </button>

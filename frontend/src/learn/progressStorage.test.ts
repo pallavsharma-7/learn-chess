@@ -80,6 +80,9 @@ test('computes category and overall progress accurately', () => {
   const summaries = computeCategorySummaries(LESSON_CATEGORIES, LESSONS, progress);
   const fundamentals = summaries.find((s) => s.category.id === 'fundamentals');
   assert.equal(fundamentals?.completedCount, 2);
-  assert.equal(fundamentals?.totalCount, 2);
+  assert.equal(
+    fundamentals?.totalCount,
+    LESSONS.filter((l) => l.categoryId === 'fundamentals').length
+  );
 });
 

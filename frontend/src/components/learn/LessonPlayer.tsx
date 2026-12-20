@@ -33,6 +33,8 @@ interface FeedbackState {
   message: string;
 }
 
+const DEFAULT_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
 export function LessonPlayer({
   lesson,
   category,
@@ -44,7 +46,11 @@ export function LessonPlayer({
   onNext,
   onAttempt,
 }: LessonPlayerProps) {
-  const gameRef = useRef(createGame(lesson.exercise.fen));
+  const initialFen = lesson.exercise?.fen ?? lesson.diagramFen ?? DEFAULT_FEN;
+  const hasBoard = Boolean(lesson.exercise || lesson.diagramFen);
+  const playerColor = lesson.exercise?.playerColor ?? 'w';
+
+  const gameRef = useRef(createGame(initialFen));
   const [snapshot, setSnapshot] = useState<ChessSnapshot>(() =>
     getGameSnapshot(gameRef.current)
   );
@@ -56,29 +62,33 @@ export function LessonPlayer({
   const [solved, setSolved] = useState(false);
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
 
-  const resetExercise = useCallback(() => {
-    gameRef.current = createGame(lesson.exercise.fen);
+  const resetLessonState = useCallback(() => {
+    const targetFen = lesson.exercise?.fen ?? lesson.diagramFen ?? DEFAULT_FEN;
+    gameRef.current = createGame(targetFen);
     setSnapshot(getGameSnapshot(gameRef.current));
     setSelectedSquare(null);
     setPendingPromotion(null);
     setStepIndex(0);
     setSolved(false);
     setFeedback(null);
-  }, [lesson.exercise.fen]);
+  }, [lesson.diagramFen, lesson.exercise?.fen]);
 
   useEffect(() => {
-    resetExercise();
-  }, [lesson.id, resetExercise]);
+    resetLessonState();
+  }, [lesson.id, resetLessonState]);
 
   const legalTargets = useMemo(() => {
-    if (!selectedSquare || solved) {
+    if (!lesson.exercise || !selectedSquare || solved) {
       return new Set<Square>();
     }
     return new Set(getLegalTargetsForSquare(gameRef.current, selectedSquare));
-  }, [selectedSquare, snapshot.fen, solved]);
+  }, [lesson.exercise, selectedSquare, snapshot.fen, solved]);
 
   const submitMove = useCallback(
     (from: Square, to: Square, promotion?: PromotionPiece) => {
+      if (!lesson.exercise) {
+        return;
+      }
       const result = evaluateExerciseMove(
         gameRef.current,
         lesson.exercise,
@@ -114,7 +124,7 @@ export function LessonPlayer({
 
   const handleSquareClick = useCallback(
     (square: Square) => {
-      if (solved || pendingPromotion) {
+      if (!lesson.exercise || solved || pendingPromotion) {
         return;
       }
 
@@ -122,7 +132,7 @@ export function LessonPlayer({
       const clickedPiece = game.get(square);
 
       if (selectedSquare === null) {
-        if (clickedPiece && clickedPiece.color === lesson.exercise.playerColor) {
+        if (clickedPiece && clickedPiece.color === playerColor) {
           setSelectedSquare(square);
         }
         return;
@@ -138,7 +148,7 @@ export function LessonPlayer({
           setPendingPromotion({
             from: selectedSquare,
             to: square,
-            color: lesson.exercise.playerColor,
+            color: playerColor,
           });
           return;
         }
@@ -146,7 +156,7 @@ export function LessonPlayer({
         return;
       }
 
-      if (clickedPiece && clickedPiece.color === lesson.exercise.playerColor) {
+      if (clickedPiece && clickedPiece.color === playerColor) {
         setSelectedSquare(square);
       } else {
         setSelectedSquare(null);
@@ -154,8 +164,9 @@ export function LessonPlayer({
     },
     [
       legalTargets,
-      lesson.exercise.playerColor,
+      lesson.exercise,
       pendingPromotion,
+      playerColor,
       selectedSquare,
       solved,
       submitMove,
@@ -178,6 +189,14 @@ export function LessonPlayer({
     setPendingPromotion(null);
     setSelectedSquare(null);
   }, []);
+
+  const handleMarkConceptComplete = useCallback(() => {
+    onAttempt(lesson.id, true);
+    setFeedback({
+      tone: 'success',
+      message: 'Lesson marked as completed.',
+    });
+  }, [lesson.id, onAttempt]);
 
   return (
     <div className="space-y-6">
@@ -216,24 +235,31 @@ export function LessonPlayer({
       </div>
 
       <div className="flex flex-col items-center gap-6 lg:flex-row lg:items-start lg:justify-center">
-        <ChessBoard
-          board={snapshot.board}
-          orientation={lesson.exercise.playerColor}
-          selectedSquare={selectedSquare}
-          legalTargets={legalTargets}
-          lastMove={snapshot.lastMove}
-          checkSquare={snapshot.checkSquare}
-          isGameOver={snapshot.isGameOver}
-          disabled={solved}
-          onSquareClick={handleSquareClick}
-        />
+        {hasBoard && (
+          <ChessBoard
+            board={snapshot.board}
+            orientation={playerColor}
+            selectedSquare={selectedSquare}
+            legalTargets={legalTargets}
+            lastMove={snapshot.lastMove}
+            checkSquare={snapshot.checkSquare}
+            isGameOver={snapshot.isGameOver}
+            disabled={!lesson.exercise || solved}
+            onSquareClick={handleSquareClick}
+          />
+        )}
 
         <aside className="flex w-full flex-col border border-[#E4E2DC] bg-[#FFFFFF] lg:w-96">
           <div className="border-b border-[#E4E2DC] px-6 py-4">
             <div className="flex items-center justify-between gap-2">
-              <span className="border border-[#E4E2DC] bg-[#FAF9F6] px-2 py-0.5 text-[11px] font-medium capitalize text-[#52525B]">
-                {lesson.difficulty}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="border border-[#E4E2DC] bg-[#FAF9F6] px-2 py-0.5 text-[11px] font-medium capitalize text-[#52525B]">
+                  {lesson.difficulty}
+                </span>
+                <span className="font-mono text-[11px] text-[#71717A]">
+                  {lesson.estimatedMinutes} min
+                </span>
+              </div>
               {isCompleted && (
                 <span className="font-mono text-xs font-medium text-[#3F6212]">
                   Completed
@@ -259,48 +285,82 @@ export function LessonPlayer({
             </ul>
           </div>
 
-          <div className="px-6 py-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#71717A]">
-              Exercise
-            </h2>
-            <p className="mt-1.5 border border-[#D4D0C5] bg-[#FAF9F6] px-3 py-2.5 text-xs font-medium text-[#18181B]">
-              {lesson.exercise.objective}
-            </p>
+          {lesson.exercise ? (
+            <div className="px-6 py-4">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#71717A]">
+                Exercise
+              </h2>
+              <p className="mt-1.5 border border-[#D4D0C5] bg-[#FAF9F6] px-3 py-2.5 text-xs font-medium text-[#18181B]">
+                {lesson.exercise.objective}
+              </p>
 
-            {feedback && (
-              <div
-                role="status"
-                className={`mt-3 border px-3 py-2.5 text-xs leading-relaxed ${
-                  feedback.tone === 'success'
-                    ? 'border-[#3F6212]/40 bg-[#F7FEE7] text-[#365314]'
-                    : feedback.tone === 'error'
-                      ? 'border-[#991B1B]/30 bg-[#FEF2F2] text-[#991B1B]'
-                      : 'border-[#E4E2DC] bg-[#FAF9F6] text-[#18181B]'
-                }`}
-              >
-                {feedback.message}
-              </div>
-            )}
+              {feedback && (
+                <div
+                  role="status"
+                  className={`mt-3 border px-3 py-2.5 text-xs leading-relaxed ${
+                    feedback.tone === 'success'
+                      ? 'border-[#3F6212]/40 bg-[#F7FEE7] text-[#365314]'
+                      : feedback.tone === 'error'
+                        ? 'border-[#991B1B]/30 bg-[#FEF2F2] text-[#991B1B]'
+                        : 'border-[#E4E2DC] bg-[#FAF9F6] text-[#18181B]'
+                  }`}
+                >
+                  {feedback.message}
+                </div>
+              )}
 
-            <div className="mt-4 flex gap-2">
-              <button
-                type="button"
-                onClick={resetExercise}
-                className="flex-1 border border-[#D4D4D8] bg-[#FFFFFF] py-1.5 text-xs font-medium text-[#18181B] hover:bg-[#F4F4F5]"
-              >
-                Reset Exercise
-              </button>
-              {solved && hasNext && (
+              <div className="mt-4 flex gap-2">
                 <button
                   type="button"
-                  onClick={onNext}
-                  className="flex-1 border border-[#18181B] bg-[#18181B] py-1.5 text-xs font-medium text-[#FAF9F6] hover:bg-[#27272A]"
+                  onClick={resetLessonState}
+                  className="flex-1 border border-[#D4D4D8] bg-[#FFFFFF] py-1.5 text-xs font-medium text-[#18181B] hover:bg-[#F4F4F5]"
                 >
-                  Next Lesson
+                  Reset Exercise
                 </button>
-              )}
+                {solved && hasNext && (
+                  <button
+                    type="button"
+                    onClick={onNext}
+                    className="flex-1 border border-[#18181B] bg-[#18181B] py-1.5 text-xs font-medium text-[#FAF9F6] hover:bg-[#27272A]"
+                  >
+                    Next Lesson
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="px-6 py-4">
+              {feedback && (
+                <div
+                  role="status"
+                  className="mb-3 border border-[#3F6212]/40 bg-[#F7FEE7] px-3 py-2.5 text-xs text-[#365314]"
+                >
+                  {feedback.message}
+                </div>
+              )}
+
+              <div className="flex gap-2">
+                {!isCompleted && (
+                  <button
+                    type="button"
+                    onClick={handleMarkConceptComplete}
+                    className="flex-1 border border-[#18181B] bg-[#18181B] py-1.5 text-xs font-medium text-[#FAF9F6] hover:bg-[#27272A]"
+                  >
+                    Mark as Completed
+                  </button>
+                )}
+                {hasNext && (
+                  <button
+                    type="button"
+                    onClick={onNext}
+                    className="flex-1 border border-[#D4D4D8] bg-[#FFFFFF] py-1.5 text-xs font-medium text-[#18181B] hover:bg-[#F4F4F5]"
+                  >
+                    Next Lesson
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </aside>
       </div>
 
@@ -314,4 +374,3 @@ export function LessonPlayer({
     </div>
   );
 }
-
